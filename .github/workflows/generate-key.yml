@@ -1,0 +1,43 @@
+name: Generate Signing Key
+
+on:
+  workflow_dispatch:
+    inputs:
+      password:
+        description: '123456'
+        required: true
+        default: '123456'
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'jetbrains'
+          java-version: '21'
+
+      - name: Generate Keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore app.key \
+            -alias mykey \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 36500 \
+            -storepass "${{ inputs.password }}" \
+            -keypass "${{ inputs.password }}" \
+            -dname "CN=MyApp, OU=Personal, O=Personal, L=City, ST=State, C=CN"
+
+          base64 -w 0 app.key > key_base64.txt
+          printf "storeFile=app.key\nstorePassword=%s\nkeyAlias=mykey\nkeyPassword=%s\n" "${{ inputs.password }}" "${{ inputs.password }}" > signing_config.txt
+
+      - name: Upload Key Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-signing-key
+          path: |
+            key_base64.txt
+            signing_config.txt
+          retention-days: 1
