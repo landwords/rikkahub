@@ -388,6 +388,18 @@ class ChatVM(
         }
     }
 
+    fun keepOnlyCurrentBranch(nodeId: Uuid) {
+        viewModelScope.launch {
+            chatService.keepOnlyCurrentBranch(_conversationId, nodeId)
+        }
+    }
+
+    fun deleteMessageNode(nodeId: Uuid) {
+        viewModelScope.launch {
+            chatService.deleteMessageNode(_conversationId, nodeId)
+        }
+    }
+
     fun showDeleteBlockedWhileGeneratingError() {
         chatService.addError(
             error = IllegalStateException("请先停止生成再删除消息"),
