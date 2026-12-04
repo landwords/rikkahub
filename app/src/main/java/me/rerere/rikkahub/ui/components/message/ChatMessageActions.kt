@@ -258,7 +258,10 @@ private class MessageSheetAction(
 fun ChatMessageActionsSheet(
     message: UIMessage,
     model: Model?,
+    branchCount: Int = 1,
     onDelete: () -> Unit,
+    onKeepOnlyBranch: () -> Unit = {},
+    onDeleteNode: () -> Unit = {},
     onEdit: () -> Unit,
     onShare: () -> Unit,
     onFork: () -> Unit,
@@ -296,6 +299,24 @@ fun ChatMessageActionsSheet(
                 )
             }
             add(MessageSheetAction(HugeIcons.Delete01, stringResource(R.string.delete), destructive = true, onClick = onDelete))
+            if (branchCount > 1) {
+                add(
+                    MessageSheetAction(
+                        icon = HugeIcons.Delete01,
+                        label = "仅保留当前分支 (删其余 ${branchCount - 1} 个)",
+                        destructive = true,
+                        onClick = onKeepOnlyBranch,
+                    )
+                )
+                add(
+                    MessageSheetAction(
+                        icon = HugeIcons.Delete01,
+                        label = "删除全部分支 (共 $branchCount 个)",
+                        destructive = true,
+                        onClick = onDeleteNode,
+                    )
+                )
+            }
         }
 
         Column(
