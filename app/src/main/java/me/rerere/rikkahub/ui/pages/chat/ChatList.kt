@@ -96,6 +96,8 @@ fun ChatList(
     onEdit: (UIMessage) -> Unit = {},
     onForkMessage: (UIMessage) -> Unit = {},
     onDelete: (UIMessage) -> Unit = {},
+    onKeepOnlyBranch: (MessageNode) -> Unit = {},
+    onDeleteNode: (MessageNode) -> Unit = {},
     onUpdateMessage: (MessageNode) -> Unit = {},
     onClickSuggestion: (String) -> Unit = {},
     onTranslate: ((UIMessage, java.util.Locale) -> Unit)? = null,
@@ -157,6 +159,8 @@ fun ChatList(
                 onEdit = onEdit,
                 onForkMessage = onForkMessage,
                 onDelete = onDelete,
+                onKeepOnlyBranch = onKeepOnlyBranch,
+                onDeleteNode = onDeleteNode,
                 onUpdateMessage = onUpdateMessage,
                 onClickSuggestion = onClickSuggestion,
                 onTranslate = onTranslate,
@@ -230,6 +234,8 @@ private fun ChatListNormal(
     onEdit: (UIMessage) -> Unit,
     onForkMessage: (UIMessage) -> Unit,
     onDelete: (UIMessage) -> Unit,
+    onKeepOnlyBranch: (MessageNode) -> Unit,
+    onDeleteNode: (MessageNode) -> Unit,
     onUpdateMessage: (MessageNode) -> Unit,
     onClickSuggestion: (String) -> Unit,
     onTranslate: ((UIMessage, java.util.Locale) -> Unit)?,
@@ -386,6 +392,12 @@ private fun ChatListNormal(
                             },
                             onDelete = {
                                 onDelete(node.currentMessage)
+                            },
+                            onKeepOnlyBranch = {
+                                onKeepOnlyBranch(node)
+                            },
+                            onDeleteNode = {
+                                onDeleteNode(node)
                             },
                             onShare = {
                                 // 默认选中从第一条到这一条
