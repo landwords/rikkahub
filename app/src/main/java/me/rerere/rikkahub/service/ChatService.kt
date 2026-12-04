@@ -1552,6 +1552,38 @@ class ChatService(
         deleteMessage(conversationId, message.id, failIfMissing = false)
     }
 
+    suspend fun keepOnlyCurrentBranch(
+        conversationId: Uuid,
+        nodeId: Uuid,
+    ) {
+        mutate(conversationId) { conversation ->
+            val targetNode = conversation.messageNodes.firstOrNull { it.id == nodeId }
+                ?: return@mutate conversation
+            if (targetNode.messages.size <= 1) return@mutate conversation
+            val currentMessage = targetNode.currentMessage
+            val updatedNode = targetNode.copy(
+                messages = listOf(currentMessage),
+                selectIndex = 0,
+            )
+            conversation.copy(
+                messageNodes = conversation.messageNodes.map {
+                    if (it.id == nodeId) updatedNode else it
+                }
+            )
+        }
+    }
+
+    suspend fun deleteMessageNode(
+        conversationId: Uuid,
+        nodeId: Uuid,
+    ) {
+        mutate(conversationId) { conversation ->
+            val newNodes = conversation.messageNodes.filterNot { it.id == nodeId }
+            if (newNodes.size == conversation.messageNodes.size) return@mutate conversation
+            conversation.copy(messageNodes = newNodes)
+        }
+    }
+
     // 不清理会话缓存
     suspend fun stopGeneration(conversationId: Uuid) {
         val session = sessionManager.get(conversationId) ?: return
