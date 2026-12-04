@@ -467,6 +467,20 @@ private fun ChatPageContent(
                         vm.deleteMessage(it)
                     }
                 },
+                onKeepOnlyBranch = { node ->
+                    if (loadingJob != null) {
+                        vm.showDeleteBlockedWhileGeneratingError()
+                    } else {
+                        vm.keepOnlyCurrentBranch(node.id)
+                    }
+                },
+                onDeleteNode = { node ->
+                    if (loadingJob != null) {
+                        vm.showDeleteBlockedWhileGeneratingError()
+                    } else {
+                        vm.deleteMessageNode(node.id)
+                    }
+                },
                 onUpdateMessage = { newNode ->
                     vm.selectMessageNode(newNode.id, newNode.selectIndex)
                 },
