@@ -99,6 +99,7 @@ import me.rerere.rikkahub.utils.openUrl
 import me.rerere.rikkahub.utils.urlDecode
 import me.rerere.ui.charts.ChartCard
 import me.rerere.ui.charts.ChartSpec
+import me.rerere.ui.components.RikkaConfirmDialog
 import me.rerere.ui.webview.WebViewContentCache
 import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
@@ -116,6 +117,8 @@ fun ChatMessage(
     onEdit: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
+    onKeepOnlyBranch: () -> Unit = {},
+    onDeleteNode: () -> Unit = {},
     onUpdate: (MessageNode) -> Unit,
     isFavorite: Boolean = false,
     onToggleFavorite: (() -> Unit)? = null,
@@ -154,6 +157,8 @@ fun ChatMessage(
     )
     var showActionsSheet by remember { mutableStateOf(false) }
     var showSelectCopySheet by remember { mutableStateOf(false) }
+    var showKeepOnlyBranchConfirm by remember { mutableStateOf(false) }
+    var showDeleteNodeConfirm by remember { mutableStateOf(false) }
     val navController = LocalNavController.current
     val context = LocalContext.current
     val colorScheme = MaterialTheme.colorScheme
@@ -253,7 +258,14 @@ fun ChatMessage(
         ChatMessageActionsSheet(
             message = message,
             onEdit = onEdit,
+            branchCount = node.messages.size,
             onDelete = onDelete,
+            onKeepOnlyBranch = {
+                showKeepOnlyBranchConfirm = true
+            },
+            onDeleteNode = {
+                showDeleteNodeConfirm = true
+            },
             onShare = onShare,
             onFork = onFork,
             model = model,
@@ -282,6 +294,32 @@ fun ChatMessage(
             }
         )
     }
+
+    RikkaConfirmDialog(
+        show = showKeepOnlyBranchConfirm,
+        title = "仅保留当前分支",
+        confirmText = stringResource(R.string.confirm),
+        dismissText = stringResource(R.string.cancel),
+        onConfirm = {
+            showKeepOnlyBranchConfirm = false
+            onKeepOnlyBranch()
+        },
+        onDismiss = { showKeepOnlyBranchConfirm = false },
+        text = { Text("确定删除除当前选中内容外的其余 ${node.messages.size - 1} 个分支吗？") },
+    )
+
+    RikkaConfirmDialog(
+        show = showDeleteNodeConfirm,
+        title = "删除全部分支",
+        confirmText = stringResource(R.string.delete),
+        dismissText = stringResource(R.string.cancel),
+        onConfirm = {
+            showDeleteNodeConfirm = false
+            onDeleteNode()
+        },
+        onDismiss = { showDeleteNodeConfirm = false },
+        text = { Text("确定删除这一轮的全部 ${node.messages.size} 个分支吗？上下文对话将保留。") },
+    )
 
     if (showSelectCopySheet) {
         ChatMessageCopySheet(
