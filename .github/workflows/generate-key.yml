@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       password:
-        description: '123456'
+        description: '设置你的签名密码（至少6位，只能用字母和数字）'
         required: true
         default: '123456'
 
